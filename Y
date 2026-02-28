@@ -1,0 +1,179 @@
+-- ============================================================
+-- ZENO DUELS - COMPACT DRAGGABLE GUI
+-- Discord: https://discord.gg/J4Qady9ae
+-- ============================================================
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local Player = Players.LocalPlayer
+
+-- [[ THEME ]]
+local Theme = {
+    MainBG = Color3.fromRGB(8, 0, 0),
+    CardBG = Color3.fromRGB(15, 2, 2),
+    Accent = Color3.fromRGB(220, 0, 0),
+    Text = Color3.fromRGB(255, 255, 255),
+    Glow = Color3.fromRGB(255, 0, 0)
+}
+
+local sg = Instance.new("ScreenGui", Player.PlayerGui)
+sg.Name = "ZenoDuels_Mobile"
+sg.ResetOnSpawn = false
+
+-- Main Frame (Smaller Scale)
+local main = Instance.new("Frame", sg)
+main.Size = UDim2.fromOffset(480, 520) -- Reduced size
+main.Position = UDim2.new(0.5, -240, 0.5, -260)
+main.BackgroundColor3 = Theme.MainBG
+main.BorderSizePixel = 0
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 10)
+
+local stroke = Instance.new("UIStroke", main)
+stroke.Color = Theme.Accent
+stroke.Thickness = 1.8
+
+-- Header
+local header = Instance.new("Frame", main)
+header.Size = UDim2.new(1, 0, 0, 50)
+header.BackgroundTransparency = 1
+
+local title = Instance.new("TextLabel", header)
+title.Size = UDim2.new(1, 0, 1, 0)
+title.Position = UDim2.fromOffset(15, 0)
+title.Text = "ZENO DUELS"
+title.TextColor3 = Theme.Accent
+title.Font = Enum.Font.GothamBlack
+title.TextSize = 22
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.BackgroundTransparency = 1
+
+local close = Instance.new("TextButton", header)
+close.Size = UDim2.fromOffset(28, 28)
+close.Position = UDim2.new(1, -38, 0.5, -14)
+close.BackgroundColor3 = Theme.Accent
+close.Text = "X"
+close.TextColor3 = Color3.new(1,1,1)
+close.Font = Enum.Font.GothamBold
+Instance.new("UICorner", close)
+close.MouseButton1Click:Connect(function() sg:Destroy() end)
+
+-- Scrolling Container for Mobile Compatibility
+local container = Instance.new("ScrollingFrame", main)
+container.Size = UDim2.new(1, -20, 1, -60)
+container.Position = UDim2.fromOffset(10, 55)
+container.BackgroundTransparency = 1
+container.CanvasSize = UDim2.new(0, 0, 1.2, 0) -- Allows vertical scroll if needed
+container.ScrollBarThickness = 0
+
+local grid = Instance.new("UIGridLayout", container)
+grid.CellSize = UDim2.new(0.48, 0, 0, 85) -- Smaller cells to fit side-by-side
+grid.CellPadding = UDim2.new(0.02, 0, 0.02, 0)
+
+-- [[ COMPONENT BUILDERS ]]
+local function AddToggle(name, key, default)
+    local f = Instance.new("Frame", container)
+    f.BackgroundColor3 = Theme.CardBG
+    Instance.new("UICorner", f)
+    
+    local l = Instance.new("TextLabel", f)
+    l.Size = UDim2.new(1, -10, 0, 30)
+    l.Position = UDim2.fromOffset(8, 5)
+    l.Text = name:upper()
+    l.TextColor3 = Theme.Text
+    l.Font = Enum.Font.GothamBold
+    l.TextSize = 10
+    l.TextXAlignment = Enum.TextXAlignment.Left
+    l.BackgroundTransparency = 1
+
+    local kb = Instance.new("TextLabel", f)
+    kb.Size = UDim2.new(0, 20, 0, 20)
+    kb.Position = UDim2.new(0.55, 0, 0.1, 0)
+    kb.Text = key
+    kb.TextColor3 = Theme.Accent
+    kb.Font = Enum.Font.GothamBold
+    kb.BackgroundTransparency = 1
+
+    local btn = Instance.new("TextButton", f)
+    btn.Size = UDim2.fromOffset(34, 18)
+    btn.Position = UDim2.new(1, -42, 0.15, 0)
+    btn.BackgroundColor3 = Color3.fromRGB(30, 0, 0)
+    btn.Text = ""
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(1, 0)
+    
+    local c = Instance.new("Frame", btn)
+    c.Size = UDim2.fromOffset(14, 14)
+    c.Position = UDim2.new(0, 2, 0.5, -7)
+    c.BackgroundColor3 = Color3.new(1,1,1)
+    Instance.new("UICorner", c).CornerRadius = UDim.new(1, 0)
+    
+    btn.MouseButton1Click:Connect(function()
+        local active = c.Position == UDim2.new(0, 2, 0.5, -7)
+        TweenService:Create(c, TweenInfo.new(0.2), {Position = active and UDim2.new(1, -16, 0.5, -7) or UDim2.new(0, 2, 0.5, -7)}):Play()
+        TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = active and Theme.Accent or Color3.fromRGB(30, 0, 0)}):Play()
+    end)
+end
+
+local function AddSlider(name, val)
+    local f = Instance.new("Frame", container)
+    f.BackgroundColor3 = Theme.CardBG
+    Instance.new("UICorner", f)
+
+    local l = Instance.new("TextLabel", f)
+    l.Size = UDim2.new(1, 0, 0, 25)
+    l.Position = UDim2.fromOffset(8, 5)
+    l.Text = name:upper() .. "  " .. val
+    l.TextColor3 = Theme.Text
+    l.Font = Enum.Font.GothamBold
+    l.TextSize = 10
+    l.TextXAlignment = Enum.TextXAlignment.Left
+    l.BackgroundTransparency = 1
+
+    local bg = Instance.new("Frame", f)
+    bg.Size = UDim2.new(0.9, 0, 0, 5)
+    bg.Position = UDim2.new(0.05, 0, 0.7, 0)
+    bg.BackgroundColor3 = Color3.fromRGB(40, 0, 0)
+    Instance.new("UICorner", bg)
+
+    local fill = Instance.new("Frame", bg)
+    fill.Size = UDim2.new(0.6, 0, 1, 0)
+    fill.BackgroundColor3 = Theme.Accent
+    Instance.new("UICorner", fill)
+end
+
+-- [[ DATA FROM SCREENSHOT ]]
+AddToggle("Speed Boost", "V")
+AddSlider("Boost Speed", "120")
+AddToggle("Spin Bot", "N")
+AddSlider("Spin Speed", "50")
+AddToggle("Protect Mode", "P")
+AddToggle("Auto Grab", "T")
+
+AddToggle("Gravity Control", "G")
+AddSlider("Gravity", "138")
+AddSlider("Hop Power", "28")
+AddToggle("Speed While Steal", "X")
+AddSlider("Steal Speed", "29")
+AddToggle("Unwalk", "B")
+
+-- [[ DRAG LOGIC ]]
+local dragging, dragInput, dragStart, startPos
+main.InputBegan:Connect(function(input)
+    if (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+        dragging = true
+        dragStart = input.Position
+        startPos = main.Position
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+UserInputService.InputEnded:Connect(function(input)
+    if (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+        dragging = false
+    end
+end)
